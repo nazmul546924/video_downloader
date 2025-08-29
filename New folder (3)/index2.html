@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>9xBuddy — Downloader (UI clone)</title>
+  <meta name="description" content="UI clone of a video downloader interface. This file contains front-end only (HTML/CSS/JS)." />
+  <style>
+    :root{
+      --bg:#0f1724; /* deep navy */
+      --card:#0b1220;
+      --muted:#9aa4b2;
+      --accent:#ffcc00;
+      --glass: rgba(255,255,255,0.03);
+      --radius:14px;
+      --soft-shadow: 0 6px 18px rgba(2,6,23,0.6);
+      --glass-border: rgba(255,255,255,0.03);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;background:linear-gradient(180deg,var(--bg) 0%, #071020 100%);color:#e6eef6}
+    .container{max-width:1100px;margin:28px auto;padding:20px}
+
+    header{display:flex;align-items:center;gap:18px}
+    .logo{display:flex;align-items:center;gap:12px}
+    .logo svg{width:44px;height:44px}
+    .brand{font-weight:700;font-size:20px}
+    .tag{color:var(--muted);font-size:13px}
+
+    .hero{margin-top:18px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); border-radius:var(--radius); padding:22px;box-shadow:var(--soft-shadow);border:1px solid var(--glass-border)}
+
+    .input-row{display:flex;gap:12px;align-items:center}
+    .input-row .url-input{flex:1;display:flex;gap:8px;align-items:center}
+    input[type=text]{background:transparent;border:1px solid rgba(255,255,255,0.06);padding:14px 16px;border-radius:10px;color:inherit;outline:none;width:100%;font-size:15px}
+    select{background:transparent;border:1px solid rgba(255,255,255,0.06);padding:12px;border-radius:10px;color:inherit}
+
+    .btn{background:linear-gradient(90deg,var(--accent),#f6b800);border:none;padding:12px 18px;border-radius:10px;font-weight:700;cursor:pointer}
+    .btn.secondary{background:transparent;border:1px solid rgba(255,255,255,0.06);padding:10px 14px}
+
+    .features{display:flex;gap:12px;align-items:center;margin-top:14px;flex-wrap:wrap}
+    .feature{background:var(--glass);padding:10px 12px;border-radius:10px;color:var(--muted);font-size:13px}
+
+    /* results */
+    #results{margin-top:18px}
+    .card{background:var(--card);padding:14px;border-radius:12px;border:1px solid rgba(255,255,255,0.03)}
+    .result-item{display:flex;gap:12px;align-items:center}
+    .thumb{width:140px;height:80px;background:#091022;border-radius:8px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+    .meta{flex:1}
+    .meta h4{margin:0 0 6px 0;font-size:16px}
+    .meta p{margin:0;color:var(--muted);font-size:13px}
+    .download-list{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+    .dl-btn{padding:8px 12px;border-radius:9px;border:1px dashed rgba(255,255,255,0.04);cursor:pointer;background:transparent}
+
+    .history{margin-top:18px}
+    .history-item{display:flex;justify-content:space-between;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.03);background:rgba(255,255,255,0.01);margin-bottom:10px}
+
+    footer{margin-top:22px;color:var(--muted);font-size:13px;text-align:center}
+
+    /* small screens */
+    @media (max-width:720px){
+      .thumb{width:120px;height:72px}
+      .input-row{flex-direction:column;align-items:stretch}
+      select{width:100%}
+      .btn{width:100%}
+    }
+
+    /* micro interactions */
+    .hidden{display:none}
+    .progress{height:8px;background:rgba(255,255,255,0.04);border-radius:8px;overflow:hidden}
+    .progress > i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),#ffd46b)}
+
+    .note{font-size:13px;color:var(--muted);margin-top:10px}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect width="24" height="24" rx="6" fill="#0b1220" stroke="#ffe38a" stroke-width="1.2"/><path d="M7 12h10M7 8h6M7 16h10" stroke="#ffe38a" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <div>
+          <div class="brand">All in ONE Video Downloader</div>
+          <div class="tag">Fast, simple video URL downloader — front-end only</div>
+        </div>
+      </div>
+      <div style="margin-left:auto;display:flex;gap:8px;align-items:center">
+        <button class="btn secondary" id="pasteBtn">Paste</button>
+        <button class="btn" id="downloadBtn">Extract</button>
+      </div>
+    </header>
+
+    <main class="hero">
+      <div class="input-row">
+        <div class="url-input">
+          <input id="url" type="text" placeholder="Paste video page URL here (YouTube, Facebook, Twitter...)" autocomplete="off" />
+        </div>
+        <select id="service">
+          <option value="auto">Auto detect service</option>
+          <option value="youtube">YouTube</option>
+          <option value="facebook">Facebook</option>
+          <option value="twitter">Twitter/X</option>
+          <option value="instagram">Instagram</option>
+        </select>
+        <select id="format">
+          <option value="video">Video</option>
+          <option value="audio">Audio (MP3)</option>
+        </select>
+      </div>
+
+      <div class="features">
+        <div class="feature">No tracking UI (local interactions)</div>
+        <div class="feature">Mobile friendly</div>
+        <div class="feature">API ready — connect your backend</div>
+      </div>
+
+      <div id="results" class="hidden">
+        <div class="card">
+          <div class="result-item">
+            <div class="thumb" id="thumb"><!-- thumbnail --></div>
+            <div class="meta">
+              <h4 id="title">Video title will appear here</h4>
+              <p id="desc">Channel • duration • uploaded</p>
+
+              <div class="download-list" id="dlList">
+                <!-- dynamic download buttons -->
+              </div>
+
+              <div style="margin-top:12px">
+                <div class="progress hidden" id="progress"><i style="width:0%"></i></div>
+                <div class="note">Tip: This UI expects a server-side extractor. Use the API hook below.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="history">
+          <h3 style="margin:12px 0 8px 0">History</h3>
+          <div id="historyList"></div>
+        </div>
+      </div>
+
+      <div id="notice" style="margin-top:16px;color:var(--muted)">Enter a video page URL above and click <strong>Extract</strong>.</div>
+
+      <pre id="debug" class="hidden" style="margin-top:12px;color:var(--muted);font-size:12px"></pre>
+
+    </main>
+
+    <footer>
+      Built as a front-end clone. For real downloads, supply server-side endpoints to do extraction and deliver files. Do not use this UI to violate any site's terms of service.
+    </footer>
+  </div>
+
+  <script>
+    // -- Simple front-end clone logic --
+    const urlInput = document.getElementById('url');
+    const downloadBtn = document.getElementById('downloadBtn');
+    const pasteBtn = document.getElementById('pasteBtn');
+    const results = document.getElementById('results');
+    const notice = document.getElementById('notice');
+    const thumb = document.getElementById('thumb');
+    const titleEl = document.getElementById('title');
+    const descEl = document.getElementById('desc');
+    const dlList = document.getElementById('dlList');
+    const historyList = document.getElementById('historyList');
+    const progress = document.getElementById('progress');
+    const debug = document.getElementById('debug');
+
+    // Load history from localStorage
+    const HISTORY_KEY = '9xbuddy_clone_history_v1';
+    function loadHistory(){
+      const h = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+      historyList.innerHTML = '';
+      h.slice().reverse().forEach(item=>{
+        const el = document.createElement('div');
+        el.className = 'history-item';
+        el.innerHTML = `<div style="max-width:75%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis">${item.title||item.url}</div><div style="color:var(--muted);font-size:13px">${new Date(item.t||Date.now()).toLocaleString()}</div>`;
+        historyList.appendChild(el);
+      });
+    }
+    loadHistory();
+
+    pasteBtn.addEventListener('click', async ()=>{
+      try{
+        const text = await navigator.clipboard.readText();
+        urlInput.value = text;
+      }catch(e){
+        alert('Clipboard API not available. Paste manually.');
+      }
+    });
+
+    downloadBtn.addEventListener('click', ()=>{
+      const raw = urlInput.value.trim();
+      if(!raw){
+        notice.innerText = 'Please paste a video page URL.';
+        return;
+      }
+      notice.innerText = '';
+      // Validate a URL-looking string
+      try{ new URL(raw); }catch(e){ notice.innerText = 'That does not look like a valid URL.'; return; }
+
+      // Show placeholder results while backend does the heavy lifting
+      results.classList.remove('hidden');
+      // Mock metadata discovery (in real site, fetch from your server extractor)
+      const mock = mockMetadata(raw);
+      renderMetadata(mock);
+
+      // Save to history
+      const hist = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+      hist.push({url:raw,title:mock.title,t:Date.now()});
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(hist));
+      loadHistory();
+    });
+
+    function renderMetadata(data){
+      thumb.innerHTML = `<img src="${data.thumbnail}" alt="thumb" style="width:100%;height:100%;object-fit:cover;border-radius:6px"/>`;
+      titleEl.innerText = data.title;
+      descEl.innerText = `${data.author} • ${data.duration}`;
+      dlList.innerHTML = '';
+
+      data.formats.forEach(fmt=>{
+        const b = document.createElement('button');
+        b.className = 'dl-btn';
+        b.innerText = `${fmt.label} • ${fmt.size}`;
+        b.addEventListener('click', ()=>{ initiateDownload(fmt); });
+        dlList.appendChild(b);
+      });
+    }
+
+    function initiateDownload(fmt){
+      // IMPORTANT: This function is a UI stub. Replace the fetch call below with your backend API endpoint.
+      // Example POST payload: { url: '<video page url>', format: 'mp4', itag: '...' }
+      // Backend must return either a direct file URL or stream the file.
+
+      progress.classList.remove('hidden');
+      progress.querySelector('i').style.width = '6%';
+
+      // Simulated progress animation
+      let p = 6;
+      const t = setInterval(()=>{
+        p += Math.random()*12;
+        if(p>=98){ p=98; clearInterval(t); }
+        progress.querySelector('i').style.width = p+'%';
+      },300);
+
+      // Simulate contacting backend
+      setTimeout(()=>{
+        clearInterval(t);
+        progress.querySelector('i').style.width = '100%';
+        setTimeout(()=>{ progress.classList.add('hidden'); progress.querySelector('i').style.width='0%'; },600);
+
+        // In a real integration: if backend returns directFileUrl, do window.open(directFileUrl)
+        // We'll open a placeholder link for UI demonstration.
+        const fallback = fmt.fakeUrl || 'https://example.com/download/sample.'+(fmt.type||'mp4');
+        window.open(fallback, '_blank');
+      },2000 + Math.random()*1400);
+    }
+
+    function mockMetadata(url){
+      // naive service detection
+      const s = url.toLowerCase();
+      let author='Unknown', duration='4:32', thumbnail='data:image/svg+xml;utf8,'+encodeURIComponent(svgThumb());
+      if(s.includes('youtube') || s.includes('youtu.be')){ author='Example Channel'; duration='12:04'; thumbnail='https://i.ytimg.com/vi/VID/maxresdefault.jpg'; }
+      if(s.includes('facebook')){ author='Facebook User'; duration='2:10'; }
+      return {
+        title: 'Sample video title — a friendly UI clone',
+        author, duration,
+        thumbnail,
+        formats:[
+          {label:'1080p MP4', size:'12.3 MB', type:'mp4', fakeUrl:'#'},
+          {label:'720p MP4', size:'7.9 MB', type:'mp4', fakeUrl:'#'},
+          {label:'Audio MP3 128kbps', size:'3.2 MB', type:'mp3', fakeUrl:'#'}
+        ]
+      };
+    }
+
+    function svgThumb(){
+      return `<svg xmlns='http://www.w3.org/2000/svg' width='640' height='360'><rect width='100%' height='100%' fill='%23091a2b'/><text x='50%' y='50%' dominant-baseline='middle' text-anchor='middle' fill='%23fff' font-family='Arial' font-size='20'>Thumbnail preview</text></svg>`;
+    }
+
+    // Keyboard: Enter trigger
+    urlInput.addEventListener('keydown', e=>{ if(e.key==='Enter'){ downloadBtn.click(); } });
+
+    // Debug helper
+    function logDebug(t){ debug.classList.remove('hidden'); debug.innerText = t; }
+
+    // Expose a simple API hook so backend integrators can call front-end functions.
+    // Example use in server-rendered pages: window.extractorHook = function(metadata){ renderMetadata(metadata); results.classList.remove('hidden'); }
+    window.extractorHook = function(metadata){ renderMetadata(metadata); results.classList.remove('hidden'); };
+
+  </script>
+</body>
+</html>

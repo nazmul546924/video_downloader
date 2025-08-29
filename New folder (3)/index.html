@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VidGrab Pro - Video Downloader</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #3a0ca3;
+            --accent: #f72585;
+            --light: #f8f9fa;
+            --dark: #212529;
+            --success: #4cc9f0;
+            --gray: #6c757d;
+            --bg-light: #ffffff;
+            --card-shadow: 0 10px 20px rgba(0, 0, 0, 0.05);
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4e9f2 100%);
+            color: var(--dark);
+            line-height: 1.6;
+            min-height: 100vh;
+            padding-bottom: 2rem;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        header {
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            color: white;
+            padding: 1.5rem 0;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .logo i {
+            color: var(--accent);
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: var(--transition);
+            padding: 5px 10px;
+            border-radius: 4px;
+        }
+
+        nav a:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .hero {
+            text-align: center;
+            padding: 4rem 0 2rem;
+        }
+
+        .hero h1 {
+            font-size: 2.8rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            color: var(--gray);
+            max-width: 700px;
+            margin: 0 auto 2rem;
+        }
+
+        .download-card {
+            background: var(--bg-light);
+            border-radius: 12px;
+            padding: 2.5rem;
+            box-shadow: var(--card-shadow);
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .tab-container {
+            display: flex;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid #eee;
+        }
+
+        .tab {
+            padding: 0.8rem 1.5rem;
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--gray);
+            transition: var(--transition);
+            border-bottom: 3px solid transparent;
+        }
+
+        .tab.active {
+            color: var(--primary);
+            border-bottom: 3px solid var(--primary);
+        }
+
+        .input-group {
+            display: flex;
+            margin-bottom: 1.5rem;
+        }
+
+        .url-input {
+            flex: 1;
+            padding: 1rem 1.5rem;
+            border: 1px solid #ddd;
+            border-radius: 8px 0 0 8px;
+            font-size: 1rem;
+            outline: none;
+            transition: var(--transition);
+        }
+
+        .url-input:focus {
+            border-color: var(--primary);
+        }
+
+        .download-btn {
+            background: linear-gradient(to right, var(--primary), var(--secondary));
+            color: white;
+            border: none;
+            padding: 0 1.8rem;
+            border-radius: 0 8px 8px 0;
+            cursor: pointer;
+            font-weight: 600;
+            transition: var(--transition);
+        }
+
+        .download-btn:hover {
+            opacity: 0.9;
+        }
+
+        .platform-icon {
+            font-size: 1.2rem;
+            margin-right: 8px;
+        }
+
+        .result-container {
+            display: none;
+            margin-top: 2rem;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .thumbnail {
+            width: 100%;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .video-info {
+            margin-bottom: 1.5rem;
+        }
+
+        .video-title {
+            font-size: 1.4rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .video-duration {
+            color: var(--gray);
+            font-weight: 500;
+        }
+
+        .quality-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .quality-option {
+            background: var(--light);
+            border: 1px solid #eee;
+            border-radius: 8px;
+            padding: 1rem;
+            cursor: pointer;
+            transition: var(--transition);
+            text-align: center;
+        }
+
+        .quality-option:hover {
+            border-color: var(--primary);
+            transform: translateY(-2px);
+        }
+
+        .quality-option.selected {
+            border-color: var(--primary);
+            background: rgba(67, 97, 238, 0.05);
+        }
+
+        .quality {
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .format {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        .download-now-btn {
+            display: block;
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(to right, var(--success), #2a9d8f);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .download-now-btn:hover {
+            opacity: 0.9;
+            transform: translateY(-2px);
+        }
+
+        .features {
+            padding: 5rem 0;
+        }
+
+        .section-title {
+            text-align: center;
+            margin-bottom: 3rem;
+            font-size: 2.2rem;
+            color: var(--dark);
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .feature-card {
+            background: var(--bg-light);
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: var(--card-shadow);
+            text-align: center;
+            transition: var(--transition);
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .feature-icon {
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+        }
+
+        .feature-title {
+            font-size: 1.3rem;
+            margin-bottom: 1rem;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 4rem;
+            color: var(--gray);
+            padding: 2rem 0;
+        }
+
+        .api-info {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            margin: 2rem auto;
+            max-width: 800px;
+            box-shadow: var(--card-shadow);
+        }
+
+        .api-info h2 {
+            color: var(--primary);
+            margin-bottom: 1rem;
+        }
+
+        .code-block {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 1.5rem;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 1.5rem 0;
+            font-family: 'Fira Code', monospace;
+        }
+
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            nav ul {
+                gap: 1rem;
+            }
+            
+            .hero h1 {
+                font-size: 2.2rem;
+            }
+            
+            .input-group {
+                flex-direction: column;
+            }
+            
+            .url-input {
+                border-radius: 8px;
+                margin-bottom: 1rem;
+            }
+            
+            .download-btn {
+                border-radius: 8px;
+                padding: 1rem;
+            }
+            
+            .quality-options {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container header-content">
+            <div class="logo">
+                <i class="fas fa-download"></i>
+                <span>VidGrab Pro</span>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="#">Home</a></li>
+                    <li><a href="#">How It Works</a></li>
+                    <li><a href="#">API Docs</a></li>
+                    <li><a href="#">Contact</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="hero">
+            <h1>Download Videos from YouTube & Facebook</h1>
+            <p>Fast, free and easy to use. Enter the URL of the video you want to download and get it in multiple formats.</p>
+            
+            <div class="download-card">
+                <div class="tab-container">
+                    <div class="tab active" data-platform="youtube">
+                        <i class="fab fa-youtube platform-icon"></i> YouTube
+                    </div>
+                    <div class="tab" data-platform="facebook">
+                        <i class="fab fa-facebook platform-icon"></i> Facebook
+                    </div>
+                </div>
+                
+                <div class="input-group">
+                    <input type="text" class="url-input" placeholder="Paste video URL here...">
+                    <button class="download-btn" id="fetch-btn">
+                        <i class="fas fa-bolt"></i> Fetch Video
+                    </button>
+                </div>
+                
+                <div class="result-container" id="result-container">
+                    <img src="" class="thumbnail" id="thumbnail" alt="Video thumbnail">
+                    
+                    <div class="video-info">
+                        <h3 class="video-title" id="video-title">Video Title Will Appear Here</h3>
+                        <div class="video-duration" id="video-duration">Duration: 0:00</div>
+                    </div>
+                    
+                    <h4>Select Download Quality:</h4>
+                    <div class="quality-options" id="quality-options">
+                        <div class="quality-option" data-quality="1080">
+                            <div class="quality">1080p</div>
+                            <div class="format">MP4</div>
+                        </div>
+                        <div class="quality-option" data-quality="720">
+                            <div class="quality">720p</div>
+                            <div class="format">MP4</div>
+                        </div>
+                        <div class="quality-option" data-quality="480">
+                            <div class="quality">480p</div>
+                            <div class="format">MP4</div>
+                        </div>
+                        <div class="quality-option" data-quality="360">
+                            <div class="quality">360p</div>
+                            <div class="format">MP4</div>
+                        </div>
+                        <div class="quality-option" data-quality="audio">
+                            <div class="quality">Audio Only</div>
+                            <div class="format">MP3</div>
+                        </div>
+                    </div>
+                    
+                    <button class="download-now-btn" id="final-download-btn">
+                        <i class="fas fa-download"></i> Download Now
+                    </button>
+                </div>
+            </div>
+        </section>
+        
+        <div class="api-info">
+            <h2>API Integration Guide</h2>
+            <p>To connect this frontend to a real API, you'll need to set up a backend service. Here's how to integrate:</p>
+            
+            <h3>Sample API Endpoints</h3>
+            <div class="code-block">
+                // YouTube video info endpoint<br>
+                POST /api/youtube/info<br>
+                Body: { "url": "https://www.youtube.com/watch?v=..." }<br>
+                Response: { "title": "...", "duration": "...", "thumbnail": "...", "formats": [...] }<br><br>
+                
+                // Facebook video info endpoint<br>
+                POST /api/facebook/info<br>
+                Body: { "url": "https://www.facebook.com/watch?v=..." }<br>
+                Response: { "title": "...", "duration": "...", "thumbnail": "...", "formats": [...] }<br><br>
+                
+                // Download endpoint<br>
+                POST /api/download<br>
+                Body: { "url": "...", "quality": "1080", "format": "mp4" }<br>
+                Response: { "downloadUrl": "AIzaSyDz22qR26UbzqwbeqOEGPim1frBoAyAa1Q" }
+            </div>
+            
+            <h3>Frontend API Integration Code</h3>
+            <div class="code-block">
+                async function fetchVideoInfo(url, platform) {<br>
+                &nbsp;&nbsp;const response = await fetch(`/api/${platform}/info`, {<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;method: 'POST',<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;headers: { 'Content-Type': 'application/json' },<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;body: JSON.stringify({ url })<br>
+                &nbsp;&nbsp;});<br>
+                &nbsp;&nbsp;return await response.json();<br>
+                }<br><br>
+                
+                async function downloadVideo(url, quality, format) {<br>
+                &nbsp;&nbsp;const response = await fetch('/api/download', {<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;method: 'POST',<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;headers: { 'Content-Type': 'application/json' },<br>
+                &nbsp;&nbsp;&nbsp;&nbsp;body: JSON.stringify({ url, quality, format })<br>
+                &nbsp;&nbsp;});<br>
+                &nbsp;&nbsp;const data = await response.json();<br>
+                &nbsp;&nbsp;// Redirect to download URL<br>
+                &nbsp;&nbsp;window.location.href = data.downloadUrl;<br>
+                }
+            </div>
+        </div>
+        
+        <section class="features">
+            <h2 class="section-title">Why Choose VidGrab Pro?</h2>
+            
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-bolt"></i>
+                    </div>
+                    <h3 class="feature-title">Fast Downloads</h3>
+                    <p>Download your videos quickly with our high-speed servers.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-shield-alt"></i>
+                    </div>
+                    <h3 class="feature-title">Safe & Secure</h3>
+                    <p>We don't store your videos or personal information.</p>
+                </div>
+                
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-highlighter"></i>
+                    </div>
+                    <h3 class="feature-title">High Quality</h3>
+                    <p>Download videos in HD quality up to 1080p resolution.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="container">
+        <p>© 2023 VidGrab Pro - Video Downloader. This is a demo project.</p>
+        <p>Note: This is a front-end demonstration. Actual video downloading would require backend services.</p>
+    </footer>
+
+    <script>
+        const express = require('express');
+const ytdl = require('ytdl-core');
+const app = express();
+const port = 3000;
+
+app.use(express.json());
+
+// YouTube video info endpoint
+app.post('/api/youtube/info', async (req, res) => {
+  try {
+    const { url } = req.body;
+    const info = await ytdl.getInfo(url);
+    
+    res.json({
+      title: info.videoDetails.title,
+      duration: info.videoDetails.lengthSeconds,
+      thumbnail: info.videoDetails.thumbnails[0].url,
+      formats: info.formats
+    });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// Download endpoint
+app.get('/api/download', async (req, res) => {
+  try {
+    const { url, quality } = req.query;
+    // Logic to handle download based on quality
+    // This would stream the video directly or provide a download link
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.listen(port, () => {
+  console.log(`Server running on port ${port}`);
+});
+    </script>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Elements
+            const tabs = document.querySelectorAll('.tab');
+            const urlInput = document.querySelector('.url-input');
+            const fetchBtn = document.getElementById('fetch-btn');
+            const resultContainer = document.getElementById('result-container');
+            const thumbnail = document.getElementById('thumbnail');
+            const videoTitle = document.getElementById('video-title');
+            const videoDuration = document.getElementById('video-duration');
+            const qualityOptions = document.querySelectorAll('.quality-option');
+            const finalDownloadBtn = document.getElementById('final-download-btn');
+            
+            let currentPlatform = 'youtube';
+            let selectedQuality = null;
+            let currentVideoUrl = '';
+            
+            // Switch between YouTube and Facebook tabs
+            tabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    tabs.forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+                    currentPlatform = this.getAttribute('data-platform');
+                    
+                    // Update placeholder text based on platform
+                    if (currentPlatform === 'youtube') {
+                        urlInput.placeholder = 'Paste YouTube video URL here...';
+                    } else {
+                        urlInput.placeholder = 'Paste Facebook video URL here...';
+                    }
+                });
+            });
+            
+            // Fetch video info (simulated API call)
+            fetchBtn.addEventListener('click', function() {
+                const url = urlInput.value.trim();
+                currentVideoUrl = url;
+                
+                if (!url) {
+                    alert('Please enter a valid URL');
+                    return;
+                }
+                
+                // Validate URL format
+                if (currentPlatform === 'youtube' && !url.includes('youtube.com') && !url.includes('youtu.be')) {
+                    alert('Please enter a valid YouTube URL');
+                    return;
+                }
+                
+                if (currentPlatform === 'facebook' && !url.includes('facebook.com')) {
+                    alert('Please enter a valid Facebook URL');
+                    return;
+                }
+                
+                // Simulate API call with a loading state
+                fetchBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Fetching...';
+                fetchBtn.disabled = true;
+                
+                // In a real application, you would call your API here:
+                // fetchVideoInfo(url, currentPlatform)
+                //   .then(data => {
+                //      // Process the response
+                //   })
+                //   .catch(error => {
+                //      // Handle errors
+                //   });
+                
+                // Simulate API response delay
+                setTimeout(() => {
+                    // Reset button
+                    fetchBtn.innerHTML = '<i class="fas fa-bolt"></i> Fetch Video';
+                    fetchBtn.disabled = false;
+                    
+                    // Show results with simulated data
+                    resultContainer.style.display = 'block';
+                    
+                    // Set mock data based on platform
+                    if (currentPlatform === 'youtube') {
+                        thumbnail.src = 'https://i.ytimg.com/vi/dQw4w9WgXcQ/maxresdefault.jpg';
+                        videoTitle.textContent = 'How to Create a Modern Website - Web Development Tutorial';
+                        videoDuration.textContent = 'Duration: 10:25';
+                    } else {
+                        thumbnail.src = 'https://img.freepik.com/free-vector/facebook-cover_23-2147774707.jpg';
+                        videoTitle.textContent = 'Facebook Video Demo - Beautiful Nature Scenery';
+                        videoDuration.textContent = 'Duration: 5:42';
+                    }
+                    
+                    // Simulate loading the thumbnail
+                    thumbnail.onload = function() {
+                        // Add a slight fade-in effect
+                        thumbnail.style.opacity = 0;
+                        setTimeout(() => {
+                            thumbnail.style.transition = 'opacity 0.5s ease';
+                            thumbnail.style.opacity = 1;
+                        }, 100);
+                    };
+                }, 1500);
+            });
+            
+            // Quality selection
+            qualityOptions.forEach(option => {
+                option.addEventListener('click', function() {
+                    qualityOptions.forEach(o => o.classList.remove('selected'));
+                    this.classList.add('selected');
+                    selectedQuality = this.getAttribute('data-quality');
+                });
+            });
+            
+            // Final download button
+            finalDownloadBtn.addEventListener('click', function() {
+                if (!selectedQuality) {
+                    alert('Please select a quality option');
+                    return;
+                }
+                
+                if (!currentVideoUrl) {
+                    alert('Please fetch video information first');
+                    return;
+                }
+                
+                // In a real application, you would call your API here:
+                // downloadVideo(currentVideoUrl, selectedQuality, selectedQuality === 'audio' ? 'mp3' : 'mp4')
+                //   .then(() => {
+                //      // Handle successful download initiation
+                //   })
+                //   .catch(error => {
+                //      // Handle errors
+                //   });
+                
+                // Simulate download preparation
+                this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Preparing download...';
+                this.disabled = true;
+                
+                // Simulate preparation delay
+                setTimeout(() => {
+                    alert(`Download started for ${selectedQuality} quality! In a real application, this would download the video.`);
+                    
+                    // Reset button
+                    this.innerHTML = '<i class="fas fa-download"></i> Download Now';
+                    this.disabled = false;
+                }, 1500);
+            });
+            
+            // Update URL input placeholder based on initial platform
+            urlInput.placeholder = 'Paste YouTube video URL here...';
+        });
+    </script>
+</body>
+</html>

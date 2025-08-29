@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>9xBuddy — Clone (Demo)</title>
+  <meta name="description" content="Responsive downloader UI demo similar to 9xbuddy.site — HTML/CSS/JS" />
+  <style>
+    :root{
+      --bg:#0f1724; /* dark navy */
+      --card:#0b1220;
+      --muted:#9aa4b2;
+      --accent:#22c55e; /* green */
+      --glass: rgba(255,255,255,0.03);
+      --radius:14px;
+      --maxw:980px;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;background:linear-gradient(180deg,#071026 0%, #071723 60%);color:#e6eef6}
+    .container{max-width:var(--maxw);margin:28px auto;padding:20px}
+
+    header{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+    .logo{display:flex;align-items:center;gap:10px}
+    .logo .mark{width:44px;height:44px;border-radius:10px;background:linear-gradient(135deg,#16a34a,#059669);display:flex;align-items:center;justify-content:center;font-weight:700}
+    h1{font-size:18px;margin:0}
+    p.lead{margin:0;color:var(--muted);font-size:13px}
+
+    .hero{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:20px;border-radius:18px;border:1px solid rgba(255,255,255,0.03);display:grid;grid-template-columns:1fr 320px;gap:18px}
+
+    /* Input area */
+    .input-area{display:flex;flex-direction:column;gap:12px}
+    .url-box{display:flex;gap:10px}
+    input[type="url"]{flex:1;padding:14px;border-radius:12px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit;font-size:15px;outline:none}
+    button.primary{display:inline-flex;align-items:center;gap:10px;padding:12px 16px;border-radius:12px;border:0;background:linear-gradient(90deg,var(--accent),#10b981);color:#042014;font-weight:600;cursor:pointer}
+    button.ghost{padding:10px 12px;border-radius:10px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:var(--muted);cursor:pointer}
+
+    .tips{font-size:13px;color:var(--muted)}
+
+    /* Sidebar */
+    .sidebar{padding:14px;background:var(--glass);border-radius:12px;border:1px solid rgba(255,255,255,0.02)}
+    .sidebar h3{margin:0 0 10px 0;font-size:14px}
+    .formats{display:flex;flex-wrap:wrap;gap:8px}
+    .chip{padding:8px 10px;border-radius:999px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.02);font-size:13px;color:var(--muted)}
+
+    /* Results */
+    .results{margin-top:16px;display:grid;gap:12px}
+    .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,0.03);display:flex;gap:12px;align-items:center}
+    .thumb{width:110px;height:62px;background:#071420;border-radius:8px;flex-shrink:0;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:12px}
+    .meta{flex:1}
+    .meta h4{margin:0 0 6px 0;font-size:14px}
+    .meta p{margin:0;color:var(--muted);font-size:13px}
+    .actions{display:flex;gap:8px}
+    .actions a{padding:8px 10px;border-radius:10px;background:rgba(255,255,255,0.03);text-decoration:none;color:inherit;font-size:13px}
+
+    footer{margin-top:22px;color:var(--muted);font-size:13px;text-align:center}
+
+    /* responsive */
+    @media (max-width:900px){
+      .hero{grid-template-columns:1fr}
+      .sidebar{order:2}
+    }
+
+    @media (max-width:420px){
+      .logo .mark{width:36px;height:36px}
+      .thumb{width:88px;height:52px}
+    }
+
+    /* small helpers */
+    .hidden{display:none}
+    .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo" aria-hidden>
+        <div class="mark">All</div>
+        <div>
+          <h1>All in One Video Downloader</h1>
+          <p class="lead">Paste a video link (YouTube/Facebook/TikTok) and get download options.</p>
+        </div>
+      </div>
+    </header>
+
+    <main class="hero" role="main">
+      <section class="input-area" aria-labelledby="download-heading">
+        <h2 id="download-heading" class="sr-only">Download</h2>
+
+        <div class="url-box">
+          <label for="video-url" class="sr-only">Video URL</label>
+          <input id="video-url" type="url" placeholder="Paste YouTube, Facebook, TikTok link here..." aria-label="Video URL input">
+          <button id="go" class="primary">Get Links</button>
+        </div>
+
+        <div class="tips">Tip: try a public YouTube or Facebook video URL. This demo shows a client-side mock — hook to a backend to fetch real download links.</div>
+
+        <div id="results" class="results" aria-live="polite"></div>
+
+      </section>
+
+      <aside class="sidebar" aria-labelledby="formats-heading">
+        <h3 id="formats-heading">Common formats</h3>
+        <div class="formats">
+          <div class="chip">MP4 1080p</div>
+          <div class="chip">MP4 720p</div>
+          <div class="chip">MP3 128kbps</div>
+          <div class="chip">WEBM 360p</div>
+          <div class="chip">Audio (aac)</div>
+        </div>
+
+        <hr style="margin:12px 0;border:0;border-top:1px dashed rgba(255,255,255,0.03)">
+        <p style="color:var(--muted);font-size:13px">This UI is responsive and accessible. Replace the mock JS fetch with your server API to perform actual extraction and conversion.</p>
+        <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+          <button id="example" class="ghost">Try example</button>
+          <a href="#" id="docs" class="ghost" role="button">API Docs</a>
+        </div>
+      </aside>
+    </main>
+
+    <footer>
+      Built with ❤️ — Demo UI. Save the HTML and open it in a browser. To enable real downloads, build a backend endpoint (examples available on request).
+    </footer>
+  </div>
+
+  <script>
+    // Lightweight client-side demo to show behavior. Replace fetchMock() with real API call.
+    const go = document.getElementById('go');
+    const input = document.getElementById('video-url');
+    const results = document.getElementById('results');
+    const example = document.getElementById('example');
+
+    example.addEventListener('click', ()=>{
+      input.value = 'https://www.youtube.com/watch?v=dQw4w9WgXcQ';
+      fetchMock(input.value);
+    });
+
+    go.addEventListener('click', ()=>{
+      const url = input.value.trim();
+      if(!url){
+        flash('Please paste a valid URL.');
+        return;
+      }
+      // Basic client-side URL validation
+      try{
+        new URL(url);
+      }catch(e){ flash('Invalid URL.'); return; }
+      fetchMock(url);
+    });
+
+    function flash(msg){
+      const node = document.createElement('div');
+      node.textContent = msg;
+      node.style.padding='10px'; node.style.borderRadius='8px'; node.style.background='rgba(255,255,255,0.03)'; node.style.color='var(--muted)';
+      results.prepend(node);
+      setTimeout(()=>{ node.remove(); },3000);
+    }
+
+    function fetchMock(url){
+      // Show loading state
+      results.innerHTML = '<div style="padding:12px;border-radius:12px;background:rgba(255,255,255,0.02);color:var(--muted)">Fetching download options for <strong>'+escapeHtml(url)+'</strong>…</div>';
+
+      // simulate async work
+      setTimeout(()=>{
+        // Demo: create synthetic result list
+        const demo = [
+          {type:'MP4', quality:'1080p', size:'24.3 MB', url:'#'},
+          {type:'MP4', quality:'720p', size:'12.5 MB', url:'#'},
+          {type:'MP3', quality:'128 kbps', size:'4.2 MB', url:'#'},
+          {type:'WEBM', quality:'360p', size:'6.7 MB', url:'#'}
+        ];
+
+        results.innerHTML = '';
+        demo.forEach(item=>{
+          const card = document.createElement('div'); card.className='card';
+          const thumb = document.createElement('div'); thumb.className='thumb'; thumb.textContent = item.quality;
+          const meta = document.createElement('div'); meta.className='meta';
+          const title = document.createElement('h4'); title.textContent = 'Demo video title — '+item.type;
+          const desc = document.createElement('p'); desc.textContent = item.size + ' • ' + item.type + ' • ' + (new URL(url)).hostname;
+          meta.appendChild(title); meta.appendChild(desc);
+
+          const actions = document.createElement('div'); actions.className='actions';
+          const a = document.createElement('a'); a.href = item.url; a.textContent = 'Download'; a.setAttribute('role','button'); a.onclick = (e)=>{ e.preventDefault(); alert('This is a demo. Replace with real download link from your backend.'); }
+          const copy = document.createElement('a'); copy.href='#'; copy.textContent='Copy URL'; copy.onclick = (e)=>{ e.preventDefault(); navigator.clipboard && navigator.clipboard.writeText(item.url); flash('Copied!'); }
+          actions.appendChild(a); actions.appendChild(copy);
+
+          card.appendChild(thumb); card.appendChild(meta); card.appendChild(actions);
+          results.appendChild(card);
+        });
+
+      },700);
+    }
+
+    function escapeHtml(unsafe) { return unsafe.replace(/[&<"'`=\/]/g, function(s) { return ({'&':'&amp;','<':'&lt;','"':'&quot;',"'":'&#39;','/':'&#x2F;','=':'&#x3D;','`':'&#x60;'}[s]); }); }
+
+    // Accessibility: allow Enter key to trigger
+    input.addEventListener('keydown', (e)=>{ if(e.key==='Enter') go.click(); });
+  </script>
+</body>
+</html>

@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video Downloader</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <script src="script.js"></script>
+    <header>
+        <div class="container">
+            <h1>Video Downloader</h1>
+            <p>Download your favorite videos from YouTube & Facebook</p>
+        </div>
+    </header>
+
+    <main>
+        <div class="container">
+            <section class="download-section">
+                <h2>Enter Video URL</h2>
+                <div class="input-group">
+                    <input type="url" id="videoUrl" placeholder="e.g., https://www.youtube.com/watch?v=dQw4w9WgXcQ" required>
+                    <button id="downloadButton">Download</button>
+                </div>
+                <div id="message" class="message"></div>
+                <div id="loading" class="loading">
+                    <div class="spinner"></div>
+                    <p>Fetching video details...</p>
+                </div>
+            </section>
+
+            <section class="video-details-section" id="videoDetailsSection" style="display: none;">
+                <h2>Video Details</h2>
+                <div class="video-card">
+                    <img id="videoThumbnail" src="" alt="Video Thumbnail">
+                    <div class="video-info">
+                        <h3 id="videoTitle"></h3>
+                        <p id="videoUploader"></p>
+                        <p id="videoDuration"></p>
+                    </div>
+                </div>
+                <h3>Available Formats</h3>
+                <div id="formatOptions" class="format-options">
+                    <!-- Download options will be injected here by JavaScript -->
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2023 Video Downloader. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
